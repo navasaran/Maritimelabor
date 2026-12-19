@@ -67,7 +67,8 @@ header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px;line-heigh
 .stats.flip .stat{flex-direction:row-reverse;border-left:1px solid #cce3d0;border-right:4px solid var(--pri2)}
 .stats.flip .stat-tx{text-align:right}
 .stats.flip .stat.on{border-color:var(--pri)}
-.flipbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}
+.flipbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dinfo{flex:1;min-width:200px;font-size:12.5px;color:var(--mut);line-height:1.45}.dinfo b{color:var(--ink);font-weight:600}.fbtns{display:flex;gap:6px;margin-left:auto;align-self:flex-start}
 [hidden]{display:none!important}
 #flipTog{padding:2px 8px;opacity:.7}#flipTog:hover,#flipTog[aria-expanded=true]{opacity:1}
 .flipbar button{padding:2px 9px;font-size:11.5px;line-height:1.4;border-radius:6px;font-weight:500}
@@ -134,7 +135,7 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 <header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="empty" style="display:none;text-align:center;border:2px dashed var(--pri2)"><h2 style="margin:4px 0;color:var(--pri)">ยังไม่มีข้อมูลเรือในระบบ</h2><p class="mut" style="margin:6px 0 12px">ระบบนี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ในไฟล์ กรุณานำเข้าไฟล์ <span class="keep">Excel (.xlsx)</span> ที่ได้รับจากหน่วยงาน<wbr>เพื่อเริ่มใช้งาน ข้อมูลจะถูกจัดเก็บไว้<wbr>ในเครื่องนี้เท่านั้น</p><button id="bImp0"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้าไฟล์ Excel</button></div>
-<div class="card noprint"><div class="flipbar"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div><div class="stats" id="stats"></div></div>
+<div class="card noprint"><div class="flipbar"><div class="dinfo" id="dinfo"></div><div class="fbtns"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div></div><div class="stats" id="stats"></div></div>
 
 <div class="card noprint">
  <div class="search-bar">
@@ -194,10 +195,18 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const SK='vessel-db-v1';
 function clean(v){if(v==null)return'';if(typeof v==='number'&&Number.isInteger(v))return String(v);return String(v).replace(/\s+/g,' ').trim()}
 function fromArr(a){const o={};KEYS.forEach((k,i)=>o[k]=clean(a[i]));return o}
-let DB=BASE.map(fromArr),srcLabel='ยังไม่มีข้อมูล';
-try{const s=localStorage.getItem(SK);if(s){const j=JSON.parse(s);if(j&&j.db&&j.db.length){DB=j.db;srcLabel=j.label||srcLabel}}}catch(e){}
+let DB=BASE.map(fromArr),srcLabel='ยังไม่มีข้อมูล',META=null;
+try{const s=localStorage.getItem(SK);if(s){const j=JSON.parse(s);if(j&&j.db&&j.db.length){DB=j.db;srcLabel=j.label||srcLabel;META=j.meta||null}}}catch(e){}
 function stamp(){return new Date().toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})}
-function save(){try{localStorage.setItem(SK,JSON.stringify({db:DB,label:srcLabel}))}catch(e){}}
+function dayDiff(ts){const a=new Date(ts),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.max(0,Math.round((b-a)/86400000))}
+function renderInfo(){
+ const e=$('dinfo');if(!e)return;
+ if(!DB.length||!META){e.innerHTML='ยังไม่มีข้อมูล – กรุณานำเข้าไฟล์ Excel';return}
+ const d=dayDiff(META.ts),dt=new Date(META.ts).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'});
+ const md={replace:'แทนที่ข้อมูลเดิม',append:'ต่อท้ายข้อมูลเดิม',merge:'ต่อท้ายและปรับปรุงข้อมูลเดิม'}[META.mode]||'';
+ e.innerHTML=`ไฟล์ข้อมูล: <b>${esc(META.file)}</b>${md?' ('+md+')':''}<br>นำเข้าเมื่อ <b>${esc(dt)}</b> · ${d===0?'<b>นำเข้าวันนี้</b>':'ใช้ข้อมูลชุดนี้มาแล้ว <b>'+d.toLocaleString()+' วัน</b>'}`;
+}
+function save(){try{localStorage.setItem(SK,JSON.stringify({db:DB,label:srcLabel,meta:META}))}catch(e){}}
 const norm=s=>String(s||'').toLowerCase().replace(/[\s\-\.\(\)]/g,'');
 const digits=s=>String(s||'').replace(/\D/g,'');
 let sortK=null,sortD=1,page=0,PS=50,view=[];
@@ -230,7 +239,7 @@ function render(){
  $('tb').innerHTML=rows.map(r=>`<tr class="r" data-i="${DB.indexOf(r)}">${SHOW.map(k=>{const v=r[k];const n=k==='gt'||k==='crew';return`<td class="${n?'n':''}">${v?(['reg','imo','nameTh','nameEn','owner'].includes(k)?hl(v,q):esc(v)):'<span class="mut">–</span>'}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${SHOW.length}" class="mut" style="padding:20px;text-align:center">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
  $('cnt').textContent=`พบ ${view.length.toLocaleString()} จาก ${DB.length.toLocaleString()} ลำ`;$('src').textContent='แหล่งข้อมูล: '+srcLabel;
  $('pg').textContent=`หน้า ${page+1}/${pages}`;
- $('empty').style.display=DB.length?'none':'block';
+ $('empty').style.display=DB.length?'none':'block';renderInfo();
  stats();
 }
 const ICO={
@@ -391,7 +400,7 @@ function parse(buf,name){
  $('map').textContent=miss.length?`หมายเหตุ: ไม่พบคอลัมน์ ${miss.join(', ')} ในไฟล์นี้`:'จับคู่คอลัมน์ครบทั้งหมด';
  $('ipv').style.display='block';
 }
-$('go').onclick=async()=>{
+$('go').onclick=async()=>{const wasEmpty=!DB.length;
  if(!pend)return;const mode=document.querySelector('input[name=mode]:checked').value;
  if(mode==='replace'&&!(await ask('ข้อมูลเดิมทั้งหมดจะถูกแทนที่ด้วยไฟล์ใหม่ ยืนยันหรือไม่?')))return;
  let add=0,upd=0,skip=0;
@@ -405,9 +414,10 @@ $('go').onclick=async()=>{
   srcLabel=(mode==='merge'?'ต่อท้ายและปรับปรุงจาก ':'ต่อท้ายจาก ')+pend.name+' · '+stamp();
  }
  DB.forEach((r,i)=>r.no=String(i+1));
+ META={file:pend.name,ts:Date.now(),mode:wasEmpty?'new':mode};
  save();page=0;render();
  $('cx').click();toast(`นำเข้าเสร็จสิ้น: เพิ่ม ${add} · อัปเดต ${upd} · ข้าม ${skip}`);
 };
-$('rst').onclick=async()=>{if(!(await ask('ต้องการล้างข้อมูลเรือทั้งหมดออกจากเครื่องนี้หรือไม่? หากล้างแล้วจะต้องนำเข้าไฟล์ Excel ใหม่เพื่อใช้งานต่อ')))return;DB=[];srcLabel='ยังไม่มีข้อมูล – กรุณานำเข้าไฟล์ Excel';try{localStorage.removeItem(SK)}catch(e){}page=0;render();$('cx').click()};
+$('rst').onclick=async()=>{if(!(await ask('ต้องการล้างข้อมูลเรือทั้งหมดออกจากเครื่องนี้หรือไม่? หากล้างแล้วจะต้องนำเข้าไฟล์ Excel ใหม่เพื่อใช้งานต่อ')))return;DB=[];META=null;srcLabel='ยังไม่มีข้อมูล – กรุณานำเข้าไฟล์ Excel';try{localStorage.removeItem(SK)}catch(e){}page=0;render();$('cx').click()};
 render();
 </script></body></html>
