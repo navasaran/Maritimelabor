@@ -132,7 +132,7 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.8)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.9)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="topbar">
  <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
@@ -391,20 +391,21 @@ function parse(buf,name){
   }
  }
  if(!best){$('fn').textContent='ไม่พบหัวคอลัมน์ "เลขทะเบียนเรือ" ในไฟล์ – กรุณาตรวจสอบรูปแบบไฟล์';$('ipv').style.display='none';return}
- const recs=[];let bad=0;
+ const recs=[],imoBad=[],gtBad=[];let bad=0;
  for(let i=best.i+1;i<best.a.length;i++){
   const row=best.a[i];const o={};KEYS.forEach(k=>o[k]=best.map[k]!==undefined?clean(row[best.map[k]]):'');
   if(!KEYS.some(k=>k!=='no'&&o[k]))continue;
   o.reg=digits(o.reg);if(!o.reg){bad++;continue}
-  o.imo=digits(o.imo);recs.push(o);
+  o.imo=digits(o.imo);if(o.imo&&o.imo.length!==7)imoBad.push(o.reg);if(o.gt&&!/^\d+(\.\d+)?$/.test(o.gt.replace(/,/g,'')))gtBad.push(o.reg);recs.push(o);
  }
  const ex=new Set(DB.map(r=>digits(r.reg))),seen=new Set();let dupIn=0,nw=0,dup=0;
  const uniq=[];for(const r of recs){if(seen.has(r.reg)){dupIn++;continue}seen.add(r.reg);uniq.push(r);ex.has(r.reg)?dup++:nw++}
  pend={recs:uniq,name};
  const miss=KEYS.filter(k=>k!=='no'&&best.map[k]===undefined).map(k=>COLS[KEYS.indexOf(k)][1]);
  $('fn').textContent=`ไฟล์: ${name} · ชีต: ${best.sn}`;
- $('ipst').innerHTML=[['แถวที่อ่านได้',uniq.length],['เรือใหม่',nw],['เลขทะเบียนซ้ำกับระบบ',dup],['ไม่มีเลขทะเบียน<wbr> (ข้าม)',bad],['ซ้ำกันในไฟล์<wbr> (ข้าม)',dupIn]].map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
- $('map').textContent=miss.length?`หมายเหตุ: ไม่พบคอลัมน์ ${miss.join(', ')} ในไฟล์นี้`:'จับคู่คอลัมน์ครบทั้งหมด';
+ $('ipst').innerHTML=[['แถวที่อ่านได้',uniq.length],['เรือใหม่',nw],['เลขทะเบียนซ้ำกับระบบ',dup],['ไม่มีเลขทะเบียน<wbr> (ข้าม)',bad],['ซ้ำกันในไฟล์<wbr> (ข้าม)',dupIn]].concat(imoBad.length?[['IMO ไม่ครบ 7 หลัก<wbr> (นำเข้าตามที่ระบุ)',imoBad.length]]:[],gtBad.length?[['GT ไม่ใช่ตัวเลข<wbr> (ค้นด้วย GT ไม่เจอ)',gtBad.length]]:[]).map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
+ const ex5=a=>a.slice(0,5).join(', ')+(a.length>5?' …':'');
+ $('map').innerHTML=esc(miss.length?`หมายเหตุ: ไม่พบคอลัมน์ ${miss.join(', ')} ในไฟล์นี้`:'จับคู่คอลัมน์ครบทั้งหมด')+(imoBad.length?'<br>'+esc('⚠ IMO ไม่ครบ 7 หลัก เลขทะเบียน: '+ex5(imoBad)):'')+(gtBad.length?'<br>'+esc('⚠ GT ไม่ใช่ตัวเลข เลขทะเบียน: '+ex5(gtBad)):'');
  $('ipv').style.display='block';
 }
 $('go').onclick=async()=>{const wasEmpty=!DB.length;
