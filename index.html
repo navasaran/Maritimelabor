@@ -67,7 +67,9 @@ header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px;line-heigh
 .stats.flip .stat{flex-direction:row-reverse;border-left:1px solid #cce3d0;border-right:4px solid var(--pri2)}
 .stats.flip .stat-tx{text-align:right}
 .stats.flip .stat.on{border-color:var(--pri)}
-.flipbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+.flipbar{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}
+[hidden]{display:none!important}
+#flipTog{padding:2px 8px;opacity:.7}#flipTog:hover,#flipTog[aria-expanded=true]{opacity:1}
 .flipbar button{padding:2px 9px;font-size:11.5px;line-height:1.4;border-radius:6px;font-weight:500}
 .stat-ico{flex:none;width:52px;height:52px;border-radius:50%;background:#e2efd9;display:grid;place-items:center}
 .stat-ico svg{width:28px;height:28px;fill:none;stroke:var(--pri);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -132,7 +134,7 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 <header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="empty" style="display:none;text-align:center;border:2px dashed var(--pri2)"><h2 style="margin:4px 0;color:var(--pri)">ยังไม่มีข้อมูลเรือในระบบ</h2><p class="mut" style="margin:6px 0 12px">ระบบนี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ในไฟล์ กรุณานำเข้าไฟล์ <span class="keep">Excel (.xlsx)</span> ที่ได้รับจากหน่วยงาน<wbr>เพื่อเริ่มใช้งาน ข้อมูลจะถูกจัดเก็บไว้<wbr>ในเครื่องนี้เท่านั้น</p><button id="bImp0"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้าไฟล์ Excel</button></div>
-<div class="card noprint"><div class="flipbar"><button class="sec" id="flip" title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button></div><div class="stats" id="stats"></div></div>
+<div class="card noprint"><div class="flipbar"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div><div class="stats" id="stats"></div></div>
 
 <div class="card noprint">
  <div class="search-bar">
@@ -241,6 +243,7 @@ const ICO={
 let activeStat='';
 const FK='vessel-stat-flip';
 function setFlip(v){$('stats').classList.toggle('flip',v);$('flip').setAttribute('aria-pressed',v?'true':'false');try{localStorage.setItem(FK,v?'1':'0')}catch(e){}}
+$('flipTog').onclick=()=>{const open=$('flip').hidden;$('flip').hidden=!open;$('flipTog').setAttribute('aria-expanded',open?'true':'false')};
 $('flip').onclick=()=>setFlip(!$('stats').classList.contains('flip'));
 try{if(localStorage.getItem(FK)==='1')setFlip(true)}catch(e){}
 function stats(){
