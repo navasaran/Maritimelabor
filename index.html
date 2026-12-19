@@ -132,9 +132,9 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.3)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
-<div class="card noprint" id="empty" style="display:none;text-align:center;border:2px dashed var(--pri2)"><h2 style="margin:4px 0;color:var(--pri)">ยังไม่มีข้อมูลเรือในระบบ</h2><p class="mut" style="margin:6px 0 12px">ระบบนี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ในไฟล์ กรุณานำเข้าไฟล์ <span class="keep">Excel (.xlsx)</span> ที่ได้รับจากหน่วยงาน<wbr>เพื่อเริ่มใช้งาน โดยกดปุ่ม <b>นำเข้า Excel</b> ด้านล่างของหน้านี้ ข้อมูลจะถูกจัดเก็บไว้<wbr>ในเครื่องนี้เท่านั้น</p><button id="bImp0" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้าไฟล์ Excel</button></div>
+<div class="card noprint" id="empty" style="display:none;text-align:center;border:2px dashed var(--pri2)"><h2 style="margin:4px 0;color:var(--pri)">ยังไม่มีข้อมูลเรือในระบบ</h2><p class="mut" style="margin:6px 0 12px">ระบบนี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ในไฟล์ กรุณานำเข้าไฟล์ <span class="keep">Excel (.xlsx)</span> ที่ได้รับจากหน่วยงาน<wbr>เพื่อเริ่มใช้งาน โดยกดปุ่ม <b>นำเข้า Excel</b> ด้านบนของหน้านี้ ข้อมูลจะถูกจัดเก็บไว้<wbr>ในเครื่องนี้เท่านั้น</p></div>
 <div class="card noprint"><div class="flipbar"><div class="dinfo" id="dinfo"></div><div class="fbtns"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div></div><div class="stats" id="stats"></div></div>
 
 <div class="card noprint">
@@ -152,19 +152,17 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
   <select id="fport" aria-label="กรองตามเมืองท่าจดทะเบียน"><option value="">เมืองท่าจดทะเบียน: ทั้งหมด</option></select>
   <select id="fchk" aria-label="กรองตามความครบถ้วนของข้อมูล"><option value="">ความครบถ้วนข้อมูล: ทั้งหมด</option><option value="noimo">ไม่ระบุ IMO</option><option value="hascrew">ระบุจำนวนคนประจำเรือแล้ว</option><option value="nocrew">ไม่ระบุจำนวนคนประจำเรือ</option><option value="noowner">ไม่ระบุเจ้าของเรือ</option><option value="nophone">ไม่ระบุเบอร์โทรศัพท์</option></select>
  </div>
+ <div class="excel-bar">
+  <button class="sec" id="bImp"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้า Excel</button>
+  <button class="sec" id="bExp" title="ส่งออกเฉพาะรายการที่กรอง"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>ส่งออก Excel</button>
+  <button class="danger" id="bClr" title="ล้างข้อมูลเรือเดิมทั้งหมดออกจากเครื่องนี้"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>ล้างข้อมูลเดิม</button>
+ </div>
 </div>
 
 <div class="card">
  <div class="row" style="justify-content:space-between"><b id="cnt"></b><span class="note" id="src"></span></div>
  <div class="tw" style="margin-top:8px"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
  <div class="pager noprint"><span class="note">คลิกที่แถว<wbr>เพื่อดูรายละเอียดทั้งหมดของเรือ</span><span><button class="sec" id="pv">‹</button> <span id="pg"></span> <button class="sec" id="nx">›</button></span></div>
-</div>
-<div class="card noprint">
- <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
-  <button class="sec" id="bImp"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้า Excel</button>
-  <button class="sec" id="bExp" title="ส่งออกเฉพาะรายการที่กรอง"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>ส่งออก Excel</button>
-  <button class="danger" id="bClr" title="ล้างข้อมูลเรือเดิมทั้งหมดออกจากเครื่องนี้"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>ล้างข้อมูลเดิม</button>
- </div>
 </div>
 <p class="note"><span class="keep">ระบบนี้อยู่ระหว่างทดลองใช้ (Beta&nbsp;Test)</span> ไฟล์นี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ ข้อมูลที่แสดงเป็นข้อมูลทดสอบ<wbr>จากไฟล์ที่ผู้ใช้นำเข้า<wbr>เพื่อใช้ประกอบการตรวจสอบ ควรยืนยันกับทะเบียนเรือ<wbr>อย่างเป็นทางการ <span class="keep">(กรมเจ้าท่า)</span> ก่อนดำเนินการตามกฎหมาย · ข้อมูลที่นำเข้าจะถูกจัดเก็บไว้<wbr>ในเบราว์เซอร์ของเครื่องนี้เท่านั้น</p>
 </div>
@@ -365,7 +363,7 @@ const ALIAS={no:['ลำดับ'],reg:['เลขทะเบียนเร�
 const hn=s=>String(s??'').toLowerCase().replace(/\s+/g,'');
 let pend=null;
 function openImp(){$('m2').classList.add('on')}
-$('bImp').onclick=openImp;$('bImp0').onclick=openImp;$('cl2').onclick=$('cx').onclick=()=>{$('m2').classList.remove('on');$('ipv').style.display='none';$('fn').textContent='';$('file').value='';pend=null};
+$('bImp').onclick=openImp;$('cl2').onclick=$('cx').onclick=()=>{$('m2').classList.remove('on');$('ipv').style.display='none';$('fn').textContent='';$('file').value='';pend=null};
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>e.target.files[0]&&readFile(e.target.files[0]);
 const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('hv')}));
