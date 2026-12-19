@@ -132,7 +132,7 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.5)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.6)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="topbar">
  <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
@@ -241,7 +241,7 @@ function render(){
  const pages=Math.max(1,Math.ceil(view.length/PS));if(page>=pages)page=pages-1;
  const q=$('q').value,rows=view.slice(page*PS,page*PS+PS);
  $('tb').innerHTML=rows.map(r=>`<tr class="r" data-i="${DB.indexOf(r)}">${SHOW.map(k=>{const v=r[k];const n=k==='gt'||k==='crew';return`<td class="${n?'n':''}">${v?(['reg','imo','nameTh','nameEn','owner'].includes(k)?hl(v,q):esc(v)):'<span class="mut">–</span>'}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${SHOW.length}" class="mut" style="padding:20px;text-align:center">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
- $('cnt').textContent=`พบ ${view.length.toLocaleString()} จาก ${DB.length.toLocaleString()} ลำ`;$('src').textContent='แหล่งข้อมูล: '+srcLabel;
+ $('cnt').textContent=`พบ ${view.length.toLocaleString()} จาก ${DB.length.toLocaleString()} ลำ`;$('src').textContent='ข้อมูล: '+srcLabel.replace(/ · (?!อัปเดตเมื่อ)/,' · อัปเดตเมื่อ ');
  $('pg').textContent=`หน้า ${page+1}/${pages}`;
  $('empty').style.display=DB.length?'none':'block';renderInfo();
  stats();
@@ -408,14 +408,14 @@ $('go').onclick=async()=>{const wasEmpty=!DB.length;
  if(!pend)return;const mode=document.querySelector('input[name=mode]:checked').value;
  if(mode==='replace'&&!(await ask('ข้อมูลเดิมทั้งหมดจะถูกแทนที่ด้วยไฟล์ใหม่ ยืนยันหรือไม่?')))return;
  let add=0,upd=0,skip=0;
- if(mode==='replace'){DB=pend.recs;add=DB.length;srcLabel='นำเข้าแทนที่จาก '+pend.name+' · '+stamp()}
+ if(mode==='replace'){DB=pend.recs;add=DB.length;srcLabel='นำเข้าแทนที่จาก '+pend.name+' · อัปเดตเมื่อ '+stamp()}
  else{
   const idx=new Map(DB.map((r,i)=>[digits(r.reg),i]));
   for(const r of pend.recs){
    if(idx.has(r.reg)){if(mode==='merge'){const o=DB[idx.get(r.reg)];KEYS.forEach(k=>{if(k!=='no'&&r[k])o[k]=r[k]});upd++}else skip++}
    else{DB.push(r);add++}
   }
-  srcLabel=(mode==='merge'?'ต่อท้ายและปรับปรุงจาก ':'ต่อท้ายจาก ')+pend.name+' · '+stamp();
+  srcLabel=(mode==='merge'?'ต่อท้ายและปรับปรุงจาก ':'ต่อท้ายจาก ')+pend.name+' · อัปเดตเมื่อ '+stamp();
  }
  DB.forEach((r,i)=>r.no=String(i+1));
  META={file:pend.name,ts:Date.now(),mode:wasEmpty?'new':mode};
