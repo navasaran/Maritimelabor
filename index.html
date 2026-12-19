@@ -132,7 +132,7 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.6)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.7)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="topbar">
  <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
@@ -147,8 +147,8 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 
 <div class="card noprint">
  <div class="search-bar">
-  <select id="fld" aria-label="ขอบเขตการค้นหา"><option value="all">ค้นหาทุกช่อง</option><option value="reg">เลขทะเบียนเรือ</option><option value="imo">IMO No.</option><option value="name">ชื่อเรือ (ไทย/ENG)</option><option value="owner">เจ้าของเรือ</option></select>
-  <input type="text" id="q" placeholder="เลขทะเบียน / IMO / ชื่อเรือ / เจ้าของเรือ" autofocus>
+  <select id="fld" aria-label="ขอบเขตการค้นหา"><option value="all">ค้นหาทุกช่อง</option><option value="reg">เลขทะเบียนเรือ</option><option value="imo">IMO No.</option><option value="name">ชื่อเรือ (ไทย/ENG)</option><option value="owner">เจ้าของเรือ</option><option value="gt">ขนาด (GT)</option></select>
+  <input type="text" id="q" placeholder="เลขทะเบียน / IMO / ชื่อเรือ / เจ้าของเรือ / GT (เช่น 500 หรือ 100-500)" autofocus>
   <div class="search-btns">
    <button id="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>ค้นหา</button>
    <button id="clr" class="sec">ล้าง</button>
@@ -230,8 +230,11 @@ function filt(){
   if(!q)return true;
   const reg=()=>dq&&digits(r.reg).includes(dq),imo=()=>dq&&digits(r.imo).includes(dq);
   const name=()=>norm(r.nameTh).includes(nq)||norm(r.nameEn).includes(nq),own=()=>norm(r.owner).includes(nq);
+  const gv=parseFloat(String(r.gt||'').replace(/,/g,''));
+  const gt=()=>{if(isNaN(gv))return false;const t=q.replace(/,/g,''),m=t.match(/^\s*(\d+(?:\.\d+)?)\s*(?:-|–|ถึง|to)\s*(\d+(?:\.\d+)?)\s*$/i);if(m){const a=+m[1],b=+m[2];return gv>=Math.min(a,b)&&gv<=Math.max(a,b)}return /^\s*\d+(?:\.\d+)?\s*$/.test(t)&&gv===parseFloat(t)};
+  if(f==='gt')return gt();
   if(f==='reg')return reg();if(f==='imo')return imo();if(f==='name')return name();if(f==='owner')return own();
-  return reg()||imo()||name()||own()||norm(r.addr).includes(nq);
+  return reg()||imo()||name()||own()||norm(r.addr).includes(nq)||(f==='all'&&/^\s*\d+(?:\.\d+)?\s*$/.test(q.replace(/,/g,''))&&gt());
  });
 }
 function render(){
