@@ -132,16 +132,13 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.9)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.8)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>จัดทำโดย กลุ่มงานคุ้มครองแรงงานทางทะเล</div><div>กองคุ้มครองแรงงาน</div><div>กรมสวัสดิการและคุ้มครองแรงงาน</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="topbar">
  <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
   <div class="dinfo" id="dinfo" style="flex:1;min-width:200px;grid-column:1/-1;align-self:center"></div>
   <button class="sec" id="bImp"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>นำเข้า Excel</button>
   <button class="sec" id="bExp" title="ส่งออกเฉพาะรายการที่กรอง"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>ส่งออก Excel</button>
-  <button class="sec" id="bBak" title="บันทึกข้อมูลเรือทั้งหมดในเครื่องนี้เป็นไฟล์สำรอง (.json) – ห้ามอัปโหลดขึ้นที่สาธารณะ"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><path d="M8 20v-6h8v6"/></svg>สำรองข้อมูล</button>
-  <button class="sec" id="bRes" title="กู้คืนข้อมูลเรือจากไฟล์สำรอง (.json)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>กู้คืนข้อมูล</button>
-  <input type="file" id="bakFile" accept=".json,application/json" hidden>
   <button class="danger" id="bClr" title="ล้างข้อมูลเรือเดิมทั้งหมดออกจากเครื่องนี้"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>ล้างข้อมูลเดิม</button>
  </div>
 </div>
@@ -429,39 +426,6 @@ $('go').onclick=async()=>{const wasEmpty=!DB.length;
  $('cx').click();toast(`นำเข้าเสร็จสิ้น: เพิ่ม ${add} · อัปเดต ${upd} · ข้าม ${skip}`);
 };
 $('bClr').onclick=()=>{if(!DB.length){toast('ยังไม่มีข้อมูลเรือในเครื่องนี้');return}$('rst').onclick()};
-// ---------- Backup / Restore
-function parseBackup(txt){
- let o;try{o=JSON.parse(txt)}catch(e){return{err:'ไฟล์ไม่ใช่ไฟล์สำรองข้อมูลที่ถูกต้อง'}}
- if(!o||o.app!=='vessel-db'||!Array.isArray(o.db))return{err:'ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบนี้'};
- const db=o.db.filter(r=>r&&typeof r==='object').map(r=>{const x={};KEYS.forEach(k=>x[k]=r[k]==null?'':String(r[k]));return x});
- if(!db.length)return{err:'ไฟล์สำรองไม่มีข้อมูลเรือ'};
- db.forEach((r,i)=>r.no=String(i+1));
- return{db,label:typeof o.label==='string'?o.label:'',meta:o.meta&&typeof o.meta==='object'?o.meta:null,savedAt:o.savedAt||0};
-}
-$('bBak').onclick=async()=>{
- if(!DB.length){toast('ยังไม่มีข้อมูลเรือให้สำรอง');return}
- const fname='vessel-backup-'+new Date().toISOString().slice(0,10)+'.json';
- const blob=new Blob([JSON.stringify({app:'vessel-db',v:1,savedAt:Date.now(),label:srcLabel,meta:META,db:DB})],{type:'application/json'});
- let dl=null;try{if(typeof claude!=='undefined'&&claude&&claude.use)dl=await claude.use('downloads')}catch(e){}
- const note='สำรองข้อมูล '+DB.length.toLocaleString()+' ลำแล้ว – ห้ามอัปโหลดไฟล์นี้ขึ้นที่สาธารณะ';
- if(dl){try{await dl.save({filename:fname,data:blob});toast(note);return}catch(e){if(e&&e.code==='declined')return}}
- try{
-  const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);toast(note+' (ดูในโฟลเดอร์ดาวน์โหลด)');
- }catch(e){toast('สำรองข้อมูลไม่สำเร็จ: '+(e&&e.message||e))}
-};
-$('bRes').onclick=()=>$('bakFile').click();
-$('bakFile').onchange=async e=>{
- const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- let txt;try{txt=await f.text()}catch(x){toast('อ่านไฟล์ไม่สำเร็จ');return}
- const r=parseBackup(txt);if(r.err){toast(r.err);return}
- const when=r.savedAt?new Date(r.savedAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบเวลา';
- const cur=DB.length?' ข้อมูลปัจจุบัน '+DB.length.toLocaleString()+' ลำ จะถูกแทนที่':'';
- if(!(await ask('กู้คืนข้อมูล '+r.db.length.toLocaleString()+' ลำ จากไฟล์สำรองที่บันทึกเมื่อ '+when+'?'+cur)))return;
- DB=r.db;srcLabel=r.label||('กู้คืนจาก '+f.name);META=r.meta||{file:f.name,ts:r.savedAt||Date.now(),mode:'restore'};
- save();page=0;activeStat='';render();toast('กู้คืนข้อมูล '+DB.length.toLocaleString()+' ลำแล้ว');
-};
 $('rst').onclick=async()=>{if(!(await ask('ต้องการล้างข้อมูลเรือทั้งหมดออกจากเครื่องนี้หรือไม่? หากล้างแล้วจะต้องนำเข้าไฟล์ Excel ใหม่เพื่อใช้งานต่อ')))return;DB=[];META=null;srcLabel='ยังไม่มีข้อมูล – กรุณานำเข้าไฟล์ Excel';try{localStorage.removeItem(SK)}catch(e){}page=0;render();$('cx').click()};
 render();
 </script></body></html>
