@@ -71,9 +71,9 @@ header h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.2px;line-heigh
 [hidden]{display:none!important}
 #flipTog{padding:2px 8px;opacity:.7}#flipTog:hover,#flipTog[aria-expanded=true]{opacity:1}
 .flipbar button{padding:2px 9px;font-size:11.5px;line-height:1.4;border-radius:6px;font-weight:500}
-.stat-ico{flex:none;width:52px;height:52px;border-radius:50%;background:#e2efd9;display:grid;place-items:center}
-.stat-ico svg{width:28px;height:28px;fill:none;stroke:var(--pri);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.stat-ico.warn{background:#fff1da}.stat-ico.warn svg{stroke:#b26a00}
+.stat-ico{flex:none;width:56px;height:56px;border-radius:50%;background:#e2efd9;display:grid;place-items:center}
+.stat-ico svg{width:38px;height:38px;fill:none;stroke:var(--pri);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.stat-ico.warn{background:#fff1da}
 .stat:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(46,125,82,.09)}
 .stat b{display:block;font-size:23px;color:var(--pri);line-height:1.2}
 .stat span{color:var(--mut);font-size:12.5px;display:inline-block;line-height:1.38}
@@ -234,12 +234,12 @@ function render(){
  stats();
 }
 const ICO={
- all:'<svg viewBox="0 0 24 24"><path d="M3 15l2.5 4.5h13L21 15z"/><path d="M6 15v-5h12v5"/><path d="M9 10V6h6v4"/><path d="M12 3v3"/></svg>',
- intl:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/></svg>',
- near:'<svg viewBox="0 0 24 24"><path d="M4 13h16l-2.2 4H6.2z"/><path d="M12 13V4l5 7"/><path d="M3 21c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/></svg>',
- crew:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c0-3.6 2.8-6 6.2-6s6.2 2.4 6.2 6"/><circle cx="4.8" cy="9.5" r="1.9"/><circle cx="19.2" cy="9.5" r="1.9"/></svg>',
- noimo:'<svg viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".7"/></svg>',
- nocrew:'<svg viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.2"/><path d="M3.5 20c0-3.6 2.6-6 6-6"/><circle cx="17.5" cy="16.5" r="4"/><path d="M16.1 15.1a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9"/><circle cx="17.5" cy="19.2" r=".5"/></svg>'};
+ all:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2e7d52"><circle cx="9" cy="9" r="2.2" fill="#fff"/><path d="M9 11.2V24M5.5 15.5h7M4.5 19.5c0 3.5 2 5 4.5 5s4.5-1.5 4.5-5"/><rect x="15" y="20" width="6" height="8" fill="#7cc79a"/><rect x="21" y="15" width="6" height="13" fill="#f2b632"/><rect x="27" y="20" width="5" height="8" fill="#7cc79a"/><rect x="33" y="16" width="7" height="12" fill="#fff"/><path d="M35 19.5h3" /><path d="M5 28h38l-5 9H10z" fill="#bfe3c9"/><path d="M4 42c3-2 5-2 8 0s5 2 8 0 5-2 8 0 5 2 8 0 5-2 8 0" fill="none"/></g></svg>',
+ intl:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2e7d52"><circle cx="22" cy="22" r="15" fill="#bfe3c9"/><ellipse cx="22" cy="22" rx="6.5" ry="15" fill="none"/><path d="M7 22h30M9.5 14h25M9.5 30h25" fill="none"/><path d="M24 38h20l-3.5 6H28z" fill="#fff"/><rect x="29" y="32" width="4" height="6" fill="#f2b632"/><rect x="33" y="30" width="4" height="8" fill="#7cc79a"/><rect x="37" y="33" width="3.5" height="5" fill="#f2b632"/></g></svg>',
+ near:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2e7d52"><path d="M24 6v18" /><path d="M24 7l10 14H24z" fill="#f2b632"/><path d="M4 28h40l-5 9H10z" fill="#bfe3c9"/><path d="M13 28l3-5h12l4 5" fill="#fff"/><path d="M19 25.5h3M25 25.5h3" fill="none"/><path d="M4 42c3-2 5-2 8 0s5 2 8 0 5-2 8 0 5 2 8 0 5-2 8 0" fill="none"/></g></svg>',
+ crew:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2e7d52"><circle cx="9" cy="22" r="4" fill="#fff"/><circle cx="39" cy="22" r="4" fill="#fff"/><path d="M2 40c0-6 3-10 7-10s7 4 7 10zM32 40c0-6 3-10 7-10s7 4 7 10z" fill="#bfe3c9"/><path d="M12 41c0-8 5-13 12-13s12 5 12 13z" fill="#7cc79a"/><circle cx="24" cy="18" r="6" fill="#fff"/><path d="M17 14.5c0-4 3-7 7-7s7 3 7 7z" fill="#2e7d52"/><path d="M16 14.5h16" /><path d="M22.5 11h3" stroke="#fff"/></g></svg>',
+ noimo:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#b26a00"><path d="M15 5l13 23H2z" fill="#f8d98a"/><path d="M15 13v7" stroke-width="2.4"/><circle cx="15" cy="24" r="1" fill="#b26a00"/></g><g stroke="#2e7d52"><rect x="22" y="26" width="23" height="16" rx="3" fill="#fff"/><circle cx="29.5" cy="32.5" r="2.6" fill="#bfe3c9"/><path d="M25.5 39c0-3 2-4.5 4-4.5s4 1.5 4 4.5" fill="none"/><path d="M36 31h6M36 35h6M36 39h4" fill="none"/></g></svg>',
+ nocrew:'<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#2e7d52"><circle cx="19" cy="15" r="7" fill="#bfe3c9"/><path d="M5 42c0-9 6-15 14-15s14 6 14 15z" fill="#7cc79a"/></g><g stroke="#b26a00"><circle cx="35" cy="34" r="9.5" fill="#f2b632"/><path d="M31.8 31.2a3.3 3.3 0 1 1 4.6 3c-1 .5-1.4 1.1-1.4 2.2" fill="none" stroke-width="2"/><circle cx="35" cy="40" r="1" fill="#b26a00"/></g></svg>'};
 let activeStat='';
 const FK='vessel-stat-flip';
 function setFlip(v){$('stats').classList.toggle('flip',v);$('flip').setAttribute('aria-pressed',v?'true':'false');try{localStorage.setItem(FK,v?'1':'0')}catch(e){}}
