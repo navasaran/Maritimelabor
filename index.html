@@ -264,7 +264,7 @@ $('flip').onclick=()=>setFlip(!$('stats').classList.contains('flip'));
 try{if(localStorage.getItem(FK)==='1')setFlip(true)}catch(e){}
 function stats(){
  const crew=DB.reduce((s,r)=>s+(parseInt(r.crew)||0),0),intl=DB.filter(r=>r.type.includes('ระหว่างประเทศ')).length,near=DB.filter(r=>r.type.includes('ใกล้ฝั่ง')).length;
- const S=[['all','เรือทั้งหมด',intl+near],['intl','เรือกลเดินทะเล<wbr>ระหว่างประเทศ',intl],['near','เรือกลเดินทะเล<wbr>ใกล้ฝั่ง',near],['crew','คนประจำเรือรวม <span class="keep">(ที่ระบุ)</span>',crew],['noimo','ไม่ระบุ&nbsp;IMO',DB.filter(r=>!r.imo).length],['nocrew','ไม่ระบุ<wbr>จำนวนคนประจำเรือ',DB.filter(r=>!r.crew).length]];
+ const S=[['all','เรือทั้งหมด',DB.length],['intl','เรือกลเดินทะเล<wbr>ระหว่างประเทศ',intl],['near','เรือกลเดินทะเล<wbr>ใกล้ฝั่ง',near],['crew','คนประจำเรือรวม <span class="keep">(ที่ระบุ)</span>',crew],['noimo','ไม่ระบุ&nbsp;IMO',DB.filter(r=>!r.imo).length],['nocrew','ไม่ระบุ<wbr>จำนวนคนประจำเรือ',DB.filter(r=>!r.crew).length]];
  $('stats').innerHTML=S.map(s=>`<div class="stat${activeStat===s[0]?' on':''}" data-st="${s[0]}" role="button" tabindex="0" title="กดเพื่อดูรายการ"><div class="stat-tx"><b>${s[2].toLocaleString()}</b><span>${s[1]}</span></div><div class="stat-ico${s[0].startsWith('no')?' warn':''}">${ICO[s[0]]}</div></div>`).join('');
 }
 function pickOpt(id,text){const o=[...$(id).options].find(x=>x.text.includes(text));$(id).value=o?o.value:''}
