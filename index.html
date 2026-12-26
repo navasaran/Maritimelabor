@@ -131,8 +131,16 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 @media(max-width:600px){dl{grid-template-columns:1fr}dt{border:0;padding-bottom:2px;background:transparent}}
 @media print{header,.noprint{display:none!important}body.pd .wrap{display:none!important}.modal:not(.on){display:none!important}.modal.on{position:static;display:block;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none}.box{max-width:none;border:0;box-shadow:none;padding:0}.pt{display:block!important}body{background:#fff}dd,dt{break-inside:avoid}.fl{break-inside:avoid}}
 .pt{display:none;margin:0 0 10px;font-size:12px;color:#555;border-bottom:1px solid #999;padding-bottom:6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tabs button{white-space:normal;line-height:1.3;font-size:13px;padding:8px 4px;flex-direction:column;gap:0}
+.tabs button b{font-size:20px}
+.tabs button:not(.on){background:#f7fcf8;color:var(--pri);border-color:#b8d9be}
+.tag{white-space:nowrap}.tag.o{background:#eef0f2;color:#44515c;border-color:#d3d9de}
+.sum{margin-top:10px;overflow:auto}.sum th{position:static;cursor:default;white-space:normal}.sum td:not(:first-child),.sum th:not(:first-child){text-align:right}
+td.why{min-width:170px;font-size:12.5px}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body>
-<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v1.9)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>ข้อมูลที่นำเข้าเก็บในเครื่องของท่านเท่านั้น</div></div></div></header>
+<header><div class="hdr-in"><h1>ระบบตรวจสอบข้อมูลเรือ <span class="keep">(Beta v2.9)</span></h1><div class="hdr-sub"><div>ตาม พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</div><div>ข้อมูลที่นำเข้าเก็บในเครื่องของท่านเท่านั้น</div></div></div></header>
 <div class="wrap">
 <div class="card noprint" id="topbar">
  <div class="excel-bar" style="margin-top:0;padding-top:0;border-top:0">
@@ -143,7 +151,10 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
  </div>
 </div>
 <div class="card noprint" id="empty" style="display:none;text-align:center;border:2px dashed var(--pri2)"><h2 style="margin:4px 0;color:var(--pri)">ยังไม่มีข้อมูลเรือในระบบ</h2><p class="mut" style="margin:6px 0 12px">ระบบนี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ในไฟล์ กรุณานำเข้าไฟล์ <span class="keep">Excel (.xlsx)</span> ที่ได้รับจากหน่วยงาน<wbr>เพื่อเริ่มใช้งาน โดยกดปุ่ม <b>นำเข้า Excel</b> ด้านบนของหน้านี้ ข้อมูลจะถูกจัดเก็บไว้<wbr>ในเครื่องนี้เท่านั้น</p></div>
-<div class="card noprint"><div class="flipbar"><div class="fbtns"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div></div><div class="stats" id="stats"></div></div>
+<div class="card noprint"><div class="tabs" id="tabs"></div>
+<label class="note" style="display:block;margin-top:8px"><input type="checkbox" id="dom" checked> นับเรือภายในประเทศตั้งแต่ 200 ตันกรอสส์ เป็น “อยู่ภายใต้บังคับ” (ปิด = ย้ายไป “รอตรวจสอบ”)</label>
+<div class="sum" id="sum"></div></div>
+<div class="card noprint"><div class="note" style="margin-bottom:6px">ยอดด้านล่างนับเฉพาะเรือที่อยู่ภายใต้บังคับ</div><div class="flipbar"><div class="fbtns"><button class="sec" id="flip" hidden title="สลับตำแหน่งตัวเลขและไอคอนระหว่างซ้ายกับขวา">⇄ สลับซ้าย/ขวา</button><button class="sec" id="flipTog" aria-label="ตัวเลือกการแสดงผล" aria-expanded="false" title="ตัวเลือกการแสดงผล">⚙</button></div></div><div class="stats" id="stats"></div></div>
 
 <div class="card noprint">
  <div class="search-bar">
@@ -164,9 +175,11 @@ label.opt input{margin-right:8px;accent-color:var(--pri)}
 
 <div class="card">
  <div class="row" style="justify-content:space-between"><b id="cnt"></b><span class="note" id="src"></span></div>
- <div class="tw" style="margin-top:8px"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="note noprint" id="other"></div>
+  <div class="tw" style="margin-top:8px"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
  <div class="pager noprint"><span class="note">คลิกที่แถว<wbr>เพื่อดูรายละเอียดทั้งหมดของเรือ</span><span><button class="sec" id="pv">‹</button> <span id="pg"></span> <button class="sec" id="nx">›</button></span></div>
 </div>
+<p class="note">ผลคัดกรองเป็นข้อมูลเบื้องต้น ไม่ใช่คำวินิจฉัยทางกฎหมาย · การนับใช้สมมติฐานว่าเลขทะเบียนเรือออกซ้ำไม่ได้ (1 เลข = 1 ลำ)</p>
 <p class="note"><span class="keep">ระบบนี้อยู่ระหว่างทดลองใช้ (Beta&nbsp;Test)</span> ไฟล์นี้ยังไม่มีข้อมูลเรือ<wbr>บรรจุอยู่ ข้อมูลที่แสดงเป็นข้อมูลทดสอบ<wbr>จากไฟล์ที่ผู้ใช้นำเข้า<wbr>เพื่อใช้ประกอบการตรวจสอบ ควรยืนยันกับทะเบียนเรือ<wbr>อย่างเป็นทางการ <span class="keep">(กรมเจ้าท่า)</span> ก่อนดำเนินการตามกฎหมาย · ข้อมูลที่นำเข้าจะถูกจัดเก็บไว้<wbr>ในเบราว์เซอร์ของเครื่องนี้เท่านั้น</p>
 </div>
 
@@ -213,15 +226,50 @@ function renderInfo(){
 function save(){try{localStorage.setItem(SK,JSON.stringify({db:DB,label:srcLabel,meta:META}))}catch(e){}}
 const norm=s=>String(s||'').toLowerCase().replace(/[\s\-\.\(\)]/g,'');
 const digits=s=>String(s||'').replace(/\D/g,'');
-let sortK=null,sortD=1,page=0,PS=50,view=[];
-const SHOW=["reg","imo","nameTh","nameEn","owner","gt","type","use","crew","port"];
-$('th').innerHTML=SHOW.map(k=>`<th data-k="${k}">${COLS[KEYS.indexOf(k)][1]} ⇅</th>`).join('');
+let sortK=null,sortD=1,page=0,PS=50,view=[],grp='in',CL=new Map();
+// ---------- คัดกรองตาม พ.ร.บ.แรงงานทางทะเล พ.ศ. 2558 มาตรา 3 และกฎกระทรวง พ.ศ. 2561 ข้อ 2
+const GN={in:'อยู่ภายใต้บังคับ',check:'รอตรวจสอบ',out:'ไม่อยู่ภายใต้บังคับ'};
+const num=v=>{const t=String(v??'').replace(/[,\s]/g,'');return /^\d+(\.\d+)?$/.test(t)?Number(t):NaN};
+const nsp=v=>String(v??'').replace(/\s+/g,'');
+const regKey=v=>nsp(v);
+const kind=t=>{t=nsp(t);return t.includes('เฉพาะเขต')?'zone':t.includes('ระหว่างประเทศ')?'intl':t.includes('ใกล้ฝั่ง')?'near':t.includes('ภายในประเทศ')?'dom':''};
+const GOV=/^(กรม|กองทัพ|กองบังคับ|สำนักงาน|สำนักพัฒนา|ศูนย์ฝึกพาณิชย์นาวี|เทศบาล|องค์การบริหารส่วน|การท่าเรือ|มหาวิทยาลัย)|กรมเจ้าท่า|กรมประมง|กลุ่มเรือขุดลอก/;
+function classify(r,imoN){
+ const t=nsp(r.type),u=nsp(r.use),o=String(r.owner||'').trim(),k=kind(r.type),gt=num(r.gt),out=[],chk=[];
+ if(t.includes('ประมง')||/^(เรือ)?(ทำการ)?ประมง$/.test(u))out.push('เรือประมง (มาตรา 3 (1))');
+ if((t+u).includes('ประเพณี'))out.push('เรือที่ต่อแบบประเพณีดั้งเดิม (มาตรา 3 (2))');
+ if(o.includes('กองทัพ'))out.push('เรือของทางราชการทหาร (มาตรา 3 (3))');
+ if(k==='zone'||/(ไม่ใช่|มิใช่)เรือกล/.test(t))out.push('เรือกลเดินทะเลเฉพาะเขต หรือมิใช่เรือกล (กฎกระทรวง ข้อ 2 (8))');
+ if(u.includes('นำร่อง'))out.push('เรือรับส่งนำร่อง (ข้อ 2 (4))');
+ if(/^(เรือ)?แท่นขุดเจาะ|MODU/i.test(u))out.push('แท่นขุดเจาะเคลื่อนที่ (ข้อ 2 (7))');
+ if(k==='dom'&&gt<200)out.push('ต่ำกว่า 200 ตันกรอสส์ เดินเรือภายในประเทศ (ข้อ 2 (2))');
+ if(out.length)return{g:'out',why:out,cert:''};
+ if(!k)chk.push('ประเภทเรือ “'+(r.type||'ไม่ระบุ')+'” ยังไม่มีกฎในระบบ');
+ if(k==='dom'){if(isNaN(gt))chk.push('ไม่ทราบขนาดตันกรอสส์');else if(!$('dom').checked)chk.push('เรือภายในประเทศตั้งแต่ 200 ตันกรอสส์');}
+ if(!u||/^(n\/a|-)$/i.test(u))chk.push('ไม่ระบุประเภทการใช้');
+ if(u.includes('ประมง'))chk.push('การใช้เกี่ยวกับการประมง (มาตรา 3 (1))');
+ if(/ดัน|ลาก|สมอ/.test(u))chk.push('เรือดัน/ลากจูง ตรวจเขตให้บริการ (ข้อ 2 (3))');
+ if(GOV.test(o))chk.push('เรือของทางราชการ ตรวจวัตถุประสงค์เชิงพาณิชย์ (ข้อ 2 (1))');
+ if(u.includes('สำราญ'))chk.push('เรือสำราญและกีฬา ตรวจวัตถุประสงค์เชิงพาณิชย์ (ข้อ 2 (6))');
+ if(u.includes('แท่น'))chk.push('สิ่งลอยน้ำประเภทแท่น ตรวจว่าเป็น “เรือ” ตามมาตรา 3');
+ if(u.includes('ประจำทาง'))chk.push('เรือประจำทาง ตรวจเขตจังหวัด (ข้อ 2 (5))');
+ if(r.conf&&r.conf.length)chk.push('ข้อมูลเลขทะเบียนนี้ขัดกันในไฟล์: '+r.conf.join(', '));
+ const im=digits(r.imo);if(im.length===7&&imoN.get(im)>1)chk.push('IMO No. ซ้ำกับเลขทะเบียนอื่น');
+ if(chk.length)return{g:'check',why:chk,cert:''};
+ let cert='';if(gt>=500)cert=k==='intl'?'ต้องมีใบรับรองด้านแรงงานทางทะเล (มาตรา 86)':k==='near'?'ต้องวินิจฉัยว่าต้องมีใบรับรองตามมาตรา 86 หรือไม่':'';
+ return{g:'in',why:[k==='dom'?'เรือภายในประเทศตั้งแต่ 200 ตันกรอสส์ (ตามตัวบท)':'เข้าบทนิยาม “เรือ” ตามข้อมูลที่มี'],cert};
+}
+function classifyAll(){const n=new Map();DB.forEach(r=>{const i=digits(r.imo);if(i)n.set(i,(n.get(i)||0)+1)});CL=new Map(DB.map(r=>[r,classify(r,n)]))}
+const tag=g=>`<span class="tag${g==='check'?' w':g==='out'?' o':''}">${GN[g]}</span>`;
+const SHOW=['nameTh', 'st', 'why', 'reg', 'imo', 'nameEn', 'owner', 'gt', 'type', 'use', 'crew', 'port'];
+$('th').innerHTML=SHOW.map(k=>`<th data-k="${k}">${k==='st'?'ผลคัดกรอง':k==='why'?'เหตุผล / ข้อที่ต้องตรวจ':COLS[KEYS.indexOf(k)][1]} ⇅</th>`).join('');
 $('th').onclick=e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:1;sortK=k;page=0;render()};
 function fill(id,key){const v=[...new Set(DB.map(r=>r[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));const el=$(id),cur=el.value,first=el.options[0].outerHTML;el.innerHTML=first+v.map(x=>`<option>${esc(x)}</option>`).join('');el.value=v.includes(cur)?cur:''}
 function hl(t,q){t=esc(t);if(!q)return t;try{const re=new RegExp('('+q.trim().split(/\s+/).filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return t.replace(re,'<mark>$1</mark>')}catch(e){return t}}
-function filt(){
+function filt(skipG){
  const q=$('q').value.trim(),f=$('fld').value,nq=norm(q),dq=digits(q);
  return DB.filter(r=>{
+  if(grp!=='all'&&!skipG&&CL.get(r).g!==grp)return false;
   if($('ftype').value&&r.type!==$('ftype').value)return false;
   if($('fuse').value&&r.use!==$('fuse').value)return false;
   if($('fport').value&&r.port!==$('fport').value)return false;
@@ -230,7 +278,7 @@ function filt(){
   if(!q)return true;
   const reg=()=>dq&&digits(r.reg).includes(dq),imo=()=>dq&&digits(r.imo).includes(dq);
   const name=()=>norm(r.nameTh).includes(nq)||norm(r.nameEn).includes(nq),own=()=>norm(r.owner).includes(nq);
-  const gv=parseFloat(String(r.gt||'').replace(/,/g,''));
+  const gv=num(r.gt);
   const gt=()=>{if(isNaN(gv))return false;const t=q.replace(/,/g,''),m=t.match(/^\s*(\d+(?:\.\d+)?)\s*(?:-|–|ถึง|to)\s*(\d+(?:\.\d+)?)\s*$/i);if(m){const a=+m[1],b=+m[2];return gv>=Math.min(a,b)&&gv<=Math.max(a,b)}return /^\s*\d+(?:\.\d+)?\s*$/.test(t)&&gv===parseFloat(t)};
   if(f==='gt')return gt();
   if(f==='reg')return reg();if(f==='imo')return imo();if(f==='name')return name();if(f==='owner')return own();
@@ -239,11 +287,13 @@ function filt(){
 }
 function render(){
  fill('ftype','type');fill('fuse','use');fill('fport','port');
- view=filt();
- if(sortK){const num=['gt','crew'].includes(sortK);view.sort((a,b)=>{let x=a[sortK],y=b[sortK];if(num){x=parseFloat(x)||-1;y=parseFloat(y)||-1;return(x-y)*sortD}return String(x).localeCompare(String(y),'th')*sortD})}
+ classifyAll();view=filt();
+ const more=grp==='all'||!$('q').value.trim()?0:filt(true).length-view.length;
+ $('other').innerHTML=more>0?`พบในกลุ่มอื่นอีก ${more} ลำ <a class="ow" id="showall">ดูทุกกลุ่ม</a>`:'';if(more>0)$('showall').onclick=()=>{grp='all';page=0;render()};
+ if(sortK){const isN=['gt','crew'].includes(sortK),val=r=>sortK==='st'?GN[CL.get(r).g]:sortK==='why'?CL.get(r).why.join():r[sortK];view.sort((a,b)=>{let x=val(a),y=val(b);if(isN){x=num(x);y=num(y);x=isNaN(x)?-1:x;y=isNaN(y)?-1:y;return(x-y)*sortD}return String(x).localeCompare(String(y),'th')*sortD})}
  const pages=Math.max(1,Math.ceil(view.length/PS));if(page>=pages)page=pages-1;
  const q=$('q').value,rows=view.slice(page*PS,page*PS+PS);
- $('tb').innerHTML=rows.map(r=>`<tr class="r" data-i="${DB.indexOf(r)}">${SHOW.map(k=>{const v=r[k];const n=k==='gt'||k==='crew';return`<td class="${n?'n':''}">${v?(['reg','imo','nameTh','nameEn','owner'].includes(k)?hl(v,q):esc(v)):'<span class="mut">–</span>'}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${SHOW.length}" class="mut" style="padding:20px;text-align:center">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
+ $('tb').innerHTML=rows.map(r=>`<tr class="r" data-i="${DB.indexOf(r)}">${SHOW.map(k=>{const c=CL.get(r);if(k==='st')return`<td>${tag(c.g)}</td>`;if(k==='why')return`<td class="why">${esc(c.why.join(' · '))}${c.cert?'<br><b>'+esc(c.cert)+'</b>':''}</td>`;const v=r[k];const n=k==='gt'||k==='crew';return`<td class="${n?'n':''}">${v?(['reg','imo','nameTh','nameEn','owner'].includes(k)?hl(v,q):esc(v)):'<span class="mut">–</span>'}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${SHOW.length}" class="mut" style="padding:20px;text-align:center">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
  $('cnt').textContent=`พบ ${view.length.toLocaleString()} จาก ${DB.length.toLocaleString()} ลำ`;$('src').textContent=META&&META.ts?'ข้อมูลนำเข้าเมื่อ '+new Date(META.ts).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' ใช้ประมวลผลมาแล้ว จำนวน '+dayDiff(META.ts).toLocaleString()+' วัน':'ข้อมูล: '+srcLabel;
  $('pg').textContent=`หน้า ${page+1}/${pages}`;
  $('empty').style.display=DB.length?'none':'block';renderInfo();
@@ -263,17 +313,24 @@ $('flipTog').onclick=()=>{const open=$('flip').hidden;$('flip').hidden=!open;$('
 $('flip').onclick=()=>setFlip(!$('stats').classList.contains('flip'));
 try{if(localStorage.getItem(FK)==='1')setFlip(true)}catch(e){}
 function stats(){
- const crew=DB.reduce((s,r)=>s+(parseInt(r.crew)||0),0),intl=DB.filter(r=>r.type.includes('ระหว่างประเทศ')).length,near=DB.filter(r=>r.type.includes('ใกล้ฝั่ง')).length;
- const S=[['all','เรือทั้งหมด',DB.length],['intl','เรือกลเดินทะเล<wbr>ระหว่างประเทศ',intl],['near','เรือกลเดินทะเล<wbr>ใกล้ฝั่ง',near],['crew','คนประจำเรือรวม <span class="keep">(ที่ระบุ)</span>',crew],['noimo','ไม่ระบุ&nbsp;IMO',DB.filter(r=>!r.imo).length],['nocrew','ไม่ระบุ<wbr>จำนวนคนประจำเรือ',DB.filter(r=>!r.crew).length]];
- $('stats').innerHTML=S.map(s=>`<div class="stat${activeStat===s[0]?' on':''}" data-st="${s[0]}" role="button" tabindex="0" title="กดเพื่อดูรายการ"><div class="stat-tx"><b>${s[2].toLocaleString()}</b><span>${s[1]}</span></div><div class="stat-ico${s[0].startsWith('no')?' warn':''}">${ICO[s[0]]}</div></div>`).join('');
+ const G={all:DB,in:[],check:[],out:[]};DB.forEach(r=>G[CL.get(r).g].push(r));
+ $('tabs').innerHTML=[['all','เรือทั้งหมด'],['in','อยู่ภายใต้บังคับ พ.ร.บ.'],['out','ไม่อยู่ภายใต้บังคับ พ.ร.บ.'],['check','รอตรวจสอบข้อมูล']].map(([k,l])=>`<button data-g="${k}" class="${grp===k?'on':''}" aria-pressed="${grp===k}"><b>${G[k].length.toLocaleString()}</b><span>${l}</span></button>`).join('');
+ const types=new Map();DB.forEach(r=>{const key=nsp(r.type)||'-';if(!types.has(key))types.set(key,{name:r.type||'ไม่ระบุประเภท',in:0,out:0,check:0,all:0});const t=types.get(key);t[CL.get(r).g]++;t.all++});
+ $('sum').innerHTML=DB.length?`<table><thead><tr><th>ประเภทเรือ</th><th>ภายใต้บังคับ</th><th>ไม่อยู่</th><th>รอตรวจ</th><th>รวม</th></tr></thead><tbody>${[...types.values()].map(t=>`<tr><td>${esc(t.name)}</td><td>${t.in}</td><td>${t.out}</td><td>${t.check}</td><td>${t.all}</td></tr>`).join('')}<tr><td><b>รวม</b></td><td><b>${G.in.length}</b></td><td><b>${G.out.length}</b></td><td><b>${G.check.length}</b></td><td><b>${DB.length}</b></td></tr></tbody></table>`:'';
+ const L=G.in,crew=L.reduce((s,r)=>s+(parseInt(r.crew)||0),0),cnt=k=>L.filter(r=>kind(r.type)===k).length;
+ const S=[['intl','เรือกลเดินทะเล<wbr>ระหว่างประเทศ',cnt('intl')],['near','เรือกลเดินทะเล<wbr>ใกล้ฝั่ง',cnt('near')]].concat(cnt('dom')?[['dom','เรือภายในประเทศ',cnt('dom')]]:[],[['crew','คนประจำเรือรวม <span class="keep">(ที่ระบุ)</span>',crew],['noimo','ไม่ระบุ&nbsp;IMO',L.filter(r=>!r.imo).length],['nocrew','ไม่ระบุ<wbr>จำนวนคนประจำเรือ',L.filter(r=>!r.crew).length]]);
+ $('stats').innerHTML=S.map(s=>`<div class="stat${activeStat===s[0]?' on':''}" data-st="${s[0]}" role="button" tabindex="0" title="กดเพื่อดูรายการ"><div class="stat-tx"><b>${s[2].toLocaleString()}</b><span>${s[1]}</span></div><div class="stat-ico${s[0].startsWith('no')?' warn':''}">${ICO[s[0]]||ICO.all}</div></div>`).join('');
 }
+$('tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;grp=b.dataset.g;activeStat='';page=0;render()};
+$('dom').onchange=()=>{page=0;render()};
 function pickOpt(id,text){const o=[...$(id).options].find(x=>x.text.includes(text));$(id).value=o?o.value:''}
 function applyStat(k){
- $('q').value='';['fld','ftype','fuse','fport','fchk'].forEach(i=>$(i).selectedIndex=0);sortK=null;sortD=1;page=0;
- if(activeStat===k&&k!=='all'){activeStat=''}
+ $('q').value='';['fld','ftype','fuse','fport','fchk'].forEach(i=>$(i).selectedIndex=0);sortK=null;sortD=1;page=0;grp='in';
+ if(activeStat===k){activeStat=''}
  else{activeStat=k;
   if(k==='intl')pickOpt('ftype','ระหว่างประเทศ');
   else if(k==='near')pickOpt('ftype','ใกล้ฝั่ง');
+  else if(k==='dom')pickOpt('ftype','ภายในประเทศ');
   else if(k==='crew'){$('fchk').value='hascrew';sortK='crew';sortD=-1}
   else if(k==='noimo')$('fchk').value='noimo';
   else if(k==='nocrew')$('fchk').value='nocrew';
@@ -311,15 +368,17 @@ function detail(i){
  const dd=k=>r[k]?esc(r[k]):'<span class="miss">ไม่ระบุในข้อมูล</span>';
  const inc=KEYS.filter(k=>k!=='no'&&!r[k]).length;
  const cp=k=>r[k]?`<button class="sec cp noprint" data-c="${k}">คัดลอก</button>`:'';
- const val=k=>k==='gt'&&r.gt?Number(r.gt).toLocaleString(undefined,{maximumFractionDigits:2}):k==='owner'&&r.owner?`<a class="ow" data-owner="${i}" title="ดูเรือทั้งหมดของเจ้าของนี้">${esc(r.owner)}</a> <span class="note noprint">(แตะ/คลิกเพื่อดูเรือของเจ้าของนี้)</span>`:dd(k);
+ const c0=CL.get(r);
+ const val=k=>k==='gt'&&!isNaN(num(r.gt))?num(r.gt).toLocaleString(undefined,{maximumFractionDigits:2}):k==='owner'&&r.owner?`<a class="ow" data-owner="${i}" title="ดูเรือทั้งหมดของเจ้าของนี้">${esc(r.owner)}</a> <span class="note noprint">(แตะ/คลิกเพื่อดูเรือของเจ้าของนี้)</span>`:dd(k);
  $('det').innerHTML=`<div class="pt"><span class="keep">ระบบตรวจสอบข้อมูลเรือ</span> · <span class="keep">พิมพ์เมื่อ ${stamp()}</span> · <span class="keep">ระบบทดลองใช้ (Beta&nbsp;Test)</span></div><div class="row" style="justify-content:space-between"><div><h2>${esc(r.nameTh||r.nameEn||'(ไม่มีชื่อเรือ)')}</h2><div class="sub">${esc(r.nameEn)}</div></div><div class="noprint"><button class="sec" id="prt">🖨 พิมพ์ / บันทึกเป็น PDF</button> <button class="sec" id="cpall">คัดลอกทั้งหมด</button> <button onclick="$('m1').classList.remove('on')">ปิด</button></div></div>
  ${inc?`<span class="tag w">ข้อมูลไม่ครบ ${inc} รายการ</span>`:'<span class="tag">ข้อมูลครบถ้วน</span>'}
+ <div style="margin-top:8px">${tag(c0.g)} ${esc(c0.why.join(' · '))}${c0.cert?'<br><b>'+esc(c0.cert)+'</b>':''}</div>
  <dl style="margin-top:8px">${COLS.map(([k,l])=>`<dt>${l}</dt><dd>${cp(k)}${val(k)}</dd>`).join('')}</dl>
  <p class="note">ข้อมูลทดสอบ <span class="keep">(ระบบทดลองใช้)</span> สำหรับประกอบการตรวจสอบ<wbr>ตาม <span class="keep">พ.ร.บ.แรงงานทางทะเล พ.ศ.&nbsp;2558</span> – ควรยืนยันกับทะเบียนเรือ<wbr>และหลักฐานทางราชการก่อนดำเนินการ</p>`;
  $('det').onclick=e=>{
   const c=e.target.closest('[data-c]');if(c){copyTxt(r[c.dataset.c]);return}
   if(e.target.id==='prt'){doPrint();return}
-  if(e.target.id==='cpall'){copyTxt(COLS.map(([k,l])=>l+': '+(r[k]||'-')).join('\n'));return}
+  if(e.target.id==='cpall'){copyTxt(COLS.map(([k,l])=>l+': '+(r[k]||'-')).concat('ผลคัดกรอง: '+GN[c0.g],'เหตุผล: '+c0.why.join(' · '),c0.cert?'ใบรับรอง: '+c0.cert:[]).join('\n'));return}
   if(e.target.closest('[data-owner]')&&!String(window.getSelection()).length)ownerView(i,i);
  };
  $('m1').classList.add('on');
@@ -327,9 +386,9 @@ function detail(i){
 function ownerView(i,back){
  const r=DB[i],k=ownKey(r.owner);
  const list=DB.map((x,ix)=>[x,ix]).filter(([x])=>ownKey(x.owner)===k);
- $('det').innerHTML=`<div class="pt"><span class="keep">ระบบตรวจสอบข้อมูลเรือ</span> · <span class="keep">พิมพ์เมื่อ ${stamp()}</span> · <span class="keep">ระบบทดลองใช้ (Beta&nbsp;Test)</span></div><div class="row" style="justify-content:space-between"><div><h2>${esc(r.owner)}</h2><div class="sub"><span class="keep">เรือภายใต้เจ้าของรายนี้ ${list.length} ลำ</span> · <span class="keep">รวมคนประจำเรือที่ระบุ ${list.reduce((s,[x])=>s+(parseInt(x.crew)||0),0)} คน</span></div></div><div class="noprint"><button class="sec" id="prt">🖨 พิมพ์ / บันทึกเป็น PDF</button> <button class="sec" id="bk">‹ กลับ</button> <button onclick="$('m1').classList.remove('on')">ปิด</button></div></div>
+ $('det').innerHTML=`<div class="pt"><span class="keep">ระบบตรวจสอบข้อมูลเรือ</span> · <span class="keep">พิมพ์เมื่อ ${stamp()}</span> · <span class="keep">ระบบทดลองใช้ (Beta&nbsp;Test)</span></div><div class="row" style="justify-content:space-between"><div><h2>${esc(r.owner)}</h2><div class="sub"><span class="keep">เรือของเจ้าของรายนี้ ${list.length} ลำ</span> · <span class="keep">รวมคนประจำเรือที่ระบุ ${list.reduce((s,[x])=>s+(parseInt(x.crew)||0),0)} คน</span></div></div><div class="noprint"><button class="sec" id="prt">🖨 พิมพ์ / บันทึกเป็น PDF</button> <button class="sec" id="bk">‹ กลับ</button> <button onclick="$('m1').classList.remove('on')">ปิด</button></div></div>
  ${r.addr?`<p>${esc(r.addr)}${r.tel?' · โทร '+esc(r.tel):''}</p>`:''}
- <div>${list.map(([x,ix])=>`<a class="fl" data-v="${ix}"><b>${esc(x.nameTh||x.nameEn||'(ไม่มีชื่อ)')}</b> ${x.nameEn?'· '+esc(x.nameEn):''}<br><span class="note">ทะเบียน ${esc(x.reg)}${x.imo?' · IMO '+esc(x.imo):''}${x.gt?' · '+esc(x.gt)+' GT':''}${x.crew?' · '+esc(x.crew)+' คน':''}${x.type?' · '+esc(x.type):''}</span></a>`).join('')}</div>`;
+ <div>${list.map(([x,ix])=>`<a class="fl" data-v="${ix}"><b>${esc(x.nameTh||x.nameEn||'(ไม่มีชื่อ)')}</b> ${x.nameEn?'· '+esc(x.nameEn):''}<br><span class="note">ทะเบียน ${esc(x.reg)}${x.imo?' · IMO '+esc(x.imo):''}${x.gt?' · '+esc(x.gt)+' GT':''}${x.crew?' · '+esc(x.crew)+' คน':''}${x.type?' · '+esc(x.type):''}</span> ${tag(CL.get(x).g)}</a>`).join('')}</div>`;
  $('det').onclick=e=>{if(e.target.id==='prt'){doPrint();return}if(e.target.id==='bk'){detail(back);return}const v=e.target.closest('[data-v]');if(v&&!String(window.getSelection()).length)detail(+v.dataset.v)};
 }
 $('tb').onclick=e=>{const s=window.getSelection&&String(window.getSelection());if(s&&s.length>0)return;const tr=e.target.closest('tr.r');if(tr)detail(+tr.dataset.i)};
@@ -337,7 +396,7 @@ $('tb').onclick=e=>{const s=window.getSelection&&String(window.getSelection());i
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&view.length===1)detail(DB.indexOf(view[0]))});
 $('srch').onclick=()=>{page=0;render();if(view.length===1)detail(DB.indexOf(view[0]));else $('tb').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')page=0});
-$('clr').onclick=()=>{activeStat='';sortK=null;$('q').value='';['fld','ftype','fuse','fport','fchk'].forEach(i=>$(i).selectedIndex=0);page=0;render();$('q').focus()};
+$('clr').onclick=()=>{grp='in';activeStat='';sortK=null;$('q').value='';['fld','ftype','fuse','fport','fchk'].forEach(i=>$(i).selectedIndex=0);page=0;render();$('q').focus()};
 $('pv').onclick=()=>{if(page>0){page--;render()}};$('nx').onclick=()=>{if((page+1)*PS<view.length){page++;render()}};
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('on')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'))});
@@ -349,7 +408,7 @@ $('bExp').onclick=async()=>{
  const fname='vessel-data-'+new Date().toISOString().slice(0,10)+'.xlsx';
  let out;
  try{
-  const aoa=[COLS.map(c=>c[1])].concat(view.map((r,i)=>KEYS.map(k=>k==='no'?i+1:(['gt','crew'].includes(k)&&r[k]!==''&&!isNaN(r[k])?Number(r[k]):r[k]))));
+  const aoa=[COLS.map(c=>c[1]).concat('ผลคัดกรอง','เหตุผล','ใบรับรอง')].concat(view.map((r,i)=>KEYS.map(k=>k==='no'?i+1:(['gt','crew'].includes(k)&&r[k]!==''&&!isNaN(num(r[k]))?num(r[k]):r[k])).concat(GN[CL.get(r).g],CL.get(r).why.join(' · '),CL.get(r).cert)));
   const ws=XLSX.utils.aoa_to_sheet(aoa),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'ข้อมูลเรือ');
   out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
  }catch(e){toast('สร้างไฟล์ไม่สำเร็จ: '+(e&&e.message||e));return}
@@ -382,48 +441,62 @@ function readFile(f){
  fr.readAsArrayBuffer(f);
 }
 function parse(buf,name){
- const wb=XLSX.read(buf,{type:'array'});let best=null;
+ const wb=XLSX.read(buf,{type:'array'});const sheets=[],skipped=[];
  for(const sn of wb.SheetNames){
-  const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,blankrows:false});
+  const a=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,blankrows:false});let best=null;
   for(let i=0;i<Math.min(a.length,15);i++){
    const map={};a[i].forEach((h,ci)=>{const x=hn(h);if(!x)return;for(const k in ALIAS)if(!(k in map)&&ALIAS[k].map(hn).includes(x)){map[k]=ci}});
    if(map.reg!==undefined&&(!best||Object.keys(map).length>Object.keys(best.map).length))best={sn,i,map,a};
   }
+  best?sheets.push(best):skipped.push(sn);
  }
- if(!best){$('fn').textContent='ไม่พบหัวคอลัมน์ "เลขทะเบียนเรือ" ในไฟล์ – กรุณาตรวจสอบรูปแบบไฟล์';$('ipv').style.display='none';return}
- const recs=[],imoBad=[],gtBad=[];let bad=0;
- for(let i=best.i+1;i<best.a.length;i++){
-  const row=best.a[i];const o={};KEYS.forEach(k=>o[k]=best.map[k]!==undefined?clean(row[best.map[k]]):'');
-  if(!KEYS.some(k=>k!=='no'&&o[k]))continue;
-  o.reg=digits(o.reg);if(!o.reg){bad++;continue}
-  o.imo=digits(o.imo);if(o.imo&&o.imo.length!==7)imoBad.push(o.reg);if(o.gt&&!/^\d+(\.\d+)?$/.test(o.gt.replace(/,/g,'')))gtBad.push(o.reg);recs.push(o);
+ if(!sheets.length){$('fn').textContent='ไม่พบหัวคอลัมน์ "เลขทะเบียนเรือ" ในไฟล์ – กรุณาตรวจสอบรูปแบบไฟล์';$('ipv').style.display='none';return}
+ const map=new Map(),info=[];let bad=0,dupIn=0;
+ const same=(k,x,y)=>k==='gt'?num(x)===num(y):k==='imo'?x===y:norm(x)===norm(y);
+ for(const sh of sheets){
+  let n=0;
+  for(let i=sh.i+1;i<sh.a.length;i++){
+   const row=sh.a[i];const o={};KEYS.forEach(k=>o[k]=sh.map[k]!==undefined?clean(row[sh.map[k]]):'');
+   if(!KEYS.some(k=>k!=='no'&&o[k]))continue;
+   if(hn(sh.a[sh.i][sh.map.reg])===hn(o.reg))continue; // แถวหัวตารางซ้ำ
+   o.reg=regKey(o.reg);if(!/\d/.test(o.reg)){bad++;continue}
+   o.imo=digits(o.imo);n++;
+   const p=map.get(o.reg);
+   if(!p){o.conf=[];map.set(o.reg,o);continue}
+   dupIn++;
+   KEYS.forEach(k=>{if(k==='no'||!o[k])return;if(!p[k])p[k]=o[k];else if(['nameTh','nameEn','gt','type','use','imo'].includes(k)&&!same(k,p[k],o[k])){const l=COLS[KEYS.indexOf(k)][1];if(!p.conf.includes(l))p.conf.push(l)}});
+  }
+  info.push([sh.sn,n]);
  }
- const ex=new Set(DB.map(r=>digits(r.reg))),seen=new Set();let dupIn=0,nw=0,dup=0;
- const uniq=[];for(const r of recs){if(seen.has(r.reg)){dupIn++;continue}seen.add(r.reg);uniq.push(r);ex.has(r.reg)?dup++:nw++}
- pend={recs:uniq,name};
- const miss=KEYS.filter(k=>k!=='no'&&best.map[k]===undefined).map(k=>COLS[KEYS.indexOf(k)][1]);
- $('fn').textContent=`ไฟล์: ${name} · ชีต: ${best.sn}`;
- $('ipst').innerHTML=[['แถวที่อ่านได้',uniq.length],['เรือใหม่',nw],['เลขทะเบียนซ้ำกับระบบ',dup],['ไม่มีเลขทะเบียน<wbr> (ข้าม)',bad],['ซ้ำกันในไฟล์<wbr> (ข้าม)',dupIn]].concat(imoBad.length?[['IMO ไม่ครบ 7 หลัก<wbr> (นำเข้าตามที่ระบุ)',imoBad.length]]:[],gtBad.length?[['GT ไม่ใช่ตัวเลข<wbr> (ค้นด้วย GT ไม่เจอ)',gtBad.length]]:[]).map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
- const ex5=a=>a.slice(0,5).join(', ')+(a.length>5?' …':'');
- $('map').innerHTML=esc(miss.length?`หมายเหตุ: ไม่พบคอลัมน์ ${miss.join(', ')} ในไฟล์นี้`:'จับคู่คอลัมน์ครบทั้งหมด')+(imoBad.length?'<br>'+esc('⚠ IMO ไม่ครบ 7 หลัก เลขทะเบียน: '+ex5(imoBad)):'')+(gtBad.length?'<br>'+esc('⚠ GT ไม่ใช่ตัวเลข เลขทะเบียน: '+ex5(gtBad)):'');
+ const uniq=[...map.values()];
+ const ex=new Set(DB.map(r=>regKey(r.reg))),nw=uniq.filter(r=>!ex.has(r.reg)).length,dup=uniq.length-nw;
+ const byType=new Map();uniq.forEach(r=>{const k=r.type||'ไม่ระบุประเภท';byType.set(k,(byType.get(k)||0)+1)});
+ const have=new Set(uniq.map(r=>nsp(r.type))),lost=[...new Set(DB.filter(r=>!have.has(nsp(r.type))).map(r=>r.type||'ไม่ระบุประเภท'))];
+ const warn=[];if(DB.length&&uniq.length<DB.length)warn.push(`จำนวนเรือจะลดจาก ${DB.length} เหลือ ${uniq.length} ลำ`);if(lost.length)warn.push('ประเภทเรือที่จะหายไป: '+lost.join(', '));
+ pend={recs:uniq,name,warn};
+ $('fn').textContent=`ไฟล์: ${name} · อ่าน ${sheets.length} ชีต`;
+ $('ipst').innerHTML=[['เรือในไฟล์<wbr> (ลำ)',uniq.length],['เรือใหม่',nw],['เลขทะเบียนซ้ำกับระบบ',dup],['ไม่มีเลขทะเบียน<wbr> (ไม่นับ)',bad],['แถวซ้ำในไฟล์<wbr> (นับเป็นลำเดียว)',dupIn]].map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('');
+ const miss=KEYS.filter(k=>k!=='no'&&sheets.every(sh=>sh.map[k]===undefined)).map(k=>COLS[KEYS.indexOf(k)][1]);
+ const unk=[...byType].filter(([t])=>!kind(t));
+ $('map').innerHTML=['ชีตที่อ่าน: '+info.map(([n,c])=>`${n} (${c} แถว)`).join(', '),skipped.length?'ชีตที่ไม่อ่าน (ไม่มีเลขทะเบียนเรือ): '+skipped.join(', '):'','แยกตามประเภทเรือ: '+[...byType].map(([t,c])=>`${t} ${c} ลำ`).join(', '),unk.length?'⚠ ประเภทเรือที่ยังไม่มีกฎ (เข้ากลุ่มรอตรวจสอบ): '+unk.map(([t,c])=>`${t} ${c} ลำ`).join(', '):'',miss.length?'ไม่พบคอลัมน์: '+miss.join(', '):'',...warn.map(w=>'⚠ หากเลือกแทนที่: '+w)].filter(Boolean).map(esc).join('<br>');
  $('ipv').style.display='block';
 }
 $('go').onclick=async()=>{const wasEmpty=!DB.length;
  if(!pend)return;const mode=document.querySelector('input[name=mode]:checked').value;
- if(mode==='replace'&&!(await ask('ข้อมูลเดิมทั้งหมดจะถูกแทนที่ด้วยไฟล์ใหม่ ยืนยันหรือไม่?')))return;
+ if(mode==='replace'&&!(await ask('ข้อมูลเดิมทั้งหมดจะถูกแทนที่ด้วยไฟล์ใหม่ '+pend.warn.join(' · ')+' ยืนยันหรือไม่?')))return;
  let add=0,upd=0,skip=0;
  if(mode==='replace'){DB=pend.recs;add=DB.length;srcLabel='นำเข้าแทนที่จาก '+pend.name+' · อัปเดตเมื่อ '+stamp()}
  else{
-  const idx=new Map(DB.map((r,i)=>[digits(r.reg),i]));
+  const idx=new Map(DB.map((r,i)=>[regKey(r.reg),i]));
   for(const r of pend.recs){
-   if(idx.has(r.reg)){if(mode==='merge'){const o=DB[idx.get(r.reg)];KEYS.forEach(k=>{if(k!=='no'&&r[k])o[k]=r[k]});upd++}else skip++}
+   if(idx.has(r.reg)){if(mode==='merge'){const o=DB[idx.get(r.reg)];KEYS.forEach(k=>{if(k!=='no'&&r[k])o[k]=r[k]});o.conf=r.conf;upd++}else skip++}
    else{DB.push(r);add++}
   }
   srcLabel=(mode==='merge'?'ต่อท้ายและปรับปรุงจาก ':'ต่อท้ายจาก ')+pend.name+' · อัปเดตเมื่อ '+stamp();
  }
  DB.forEach((r,i)=>r.no=String(i+1));
  META={file:pend.name,ts:Date.now(),mode:wasEmpty?'new':mode};
- save();page=0;render();
+ save();page=0;grp='in';render();
  $('cx').click();toast(`นำเข้าเสร็จสิ้น: เพิ่ม ${add} · อัปเดต ${upd} · ข้าม ${skip}`);
 };
 $('bClr').onclick=()=>{if(!DB.length){toast('ยังไม่มีข้อมูลเรือในเครื่องนี้');return}$('rst').onclick()};
